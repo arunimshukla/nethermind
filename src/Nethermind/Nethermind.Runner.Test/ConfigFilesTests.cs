@@ -159,6 +159,8 @@ public class ConfigFilesTests : ConfigFileTestsBase
             { "NETHERMIND_INITCONFIG_MEMORYHINT", "2000000000" },
             { "NETHERMIND_DBCONFIG_SKIPMEMORYHINTSETTING", "true" },
             { "NETHERMIND_SYNCCONFIG_FASTBLOCKS", "true" },
+            { "NETHERMIND_SYNCCONFIG_USEGETHLIMITSINFASTBLOCKS", "false" },
+            { "NETHERMIND_FLASHBOTSCONFIG_ENABLEPREWARMER", "false" },
             // Changes the derived, obsolete Pruning.Enabled without setting it.
             { "NETHERMIND_PRUNINGCONFIG_MODE", "None" }
         };
@@ -179,30 +181,12 @@ public class ConfigFilesTests : ConfigFileTestsBase
             {
                 "Init.MemoryHint is deprecated: Has no effect. Set Db.SharedBlockCacheSize to set the database cache size.",
                 "Db.SkipMemoryHintSetting is deprecated: Has no effect.",
-                "Sync.FastBlocks is deprecated."
+                "Sync.FastBlocks is deprecated.",
+                "Sync.UseGethLimitsInFastBlocks is deprecated: Has no effect. Request sizes are set per peer.",
+                "Flashbots.EnablePreWarmer is deprecated: Has no effect."
             }));
             Assert.That(configProvider.GetNonDefaultValues().Select(static v => v.Name),
                 Has.None.EqualTo("MemoryHint").And.None.EqualTo("SkipMemoryHintSetting"));
-        }
-    }
-
-    [TestCase("NETHERMIND_SYNCCONFIG_USEGETHLIMITSINFASTBLOCKS", "Sync.UseGethLimitsInFastBlocks is deprecated: Has no effect. Request sizes are set per peer.")]
-    [TestCase("NETHERMIND_FLASHBOTSCONFIG_ENABLEPREWARMER", "Flashbots.EnablePreWarmer is deprecated: Has no effect.")]
-    public void Settings_that_have_no_effect_are_accepted_and_reported_as_deprecated(string variable, string warning)
-    {
-        IEnvironment environment = Substitute.For<IEnvironment>();
-        environment.GetEnvironmentVariables().Returns(new Dictionary<string, string> { { variable, "false" } });
-        environment.GetEnvironmentVariable(Arg.Any<string>()).Returns(static c => null);
-        environment.GetEnvironmentVariable(variable).Returns("false");
-
-        ConfigProvider configProvider = new();
-        configProvider.AddSource(new EnvConfigSource(environment));
-        configProvider.Initialize();
-
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(configProvider.FindIncorrectSettings().Errors, Is.Empty);
-            Assert.That(configProvider.GetObsoleteSettingWarnings(), Is.EquivalentTo(new[] { warning }));
         }
     }
 
