@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2024 Demerzel Solutions Limited
 // SPDX-License-Identifier: LGPL-3.0-only
 
+using System;
 using Nethermind.Config;
 
 namespace Nethermind.Flashbots;
@@ -16,7 +17,8 @@ public interface IFlashbotsConfig : IConfig
     [ConfigItem(Description = "Whether to exclude the withdrawals to the fee recipient from the balance difference.", DefaultValue = "false")]
     public bool ExcludeWithdrawals { get; set; }
 
-    [ConfigItem(Description = "Whether to enable the pre-warmer.", DefaultValue = "true")]
+    [Obsolete("Has no effect.")]
+    [ConfigItem(Description = "Deprecated. Has no effect.", DefaultValue = "true", HiddenFromDocs = true)]
     public bool EnablePreWarmer { get; set; }
 
     [ConfigItem(Description = "Whether to validate the submitted block against its execution (state root, receipts root, gas used, logs bloom). When disabled, a block whose header does not match the execution outcome is still reported as valid.", DefaultValue = "true")]

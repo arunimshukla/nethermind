@@ -129,9 +129,6 @@ public class ConfigFilesTests : ConfigFileTestsBase
         Test<IEthStatsConfig, string>(configWildcard, static c => c.Contact, "hello@nethermind.io");
     }
 
-    [TestCase("aura ^archive", false)]
-    public void Geth_limits_configs_are_correct(string configWildcard, bool useGethLimitsInFastSync) => Test<ISyncConfig, bool>(configWildcard, static c => c.UseGethLimitsInFastBlocks, useGethLimitsInFastSync);
-
     [TestCase("mainnet", "0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3")]
     [TestCase("poacore", "0x39f02c003dde5b073b3f6e1700fc0b84b4877f6839bb23edadd3d2d82a488634")]
     [TestCase("gnosis", "0x4f1dd23188aab3a76b463e4af801b52b1248ef073c648cbdc4c9333d3da79756")]
@@ -186,6 +183,26 @@ public class ConfigFilesTests : ConfigFileTestsBase
             }));
             Assert.That(configProvider.GetNonDefaultValues().Select(static v => v.Name),
                 Has.None.EqualTo("MemoryHint").And.None.EqualTo("SkipMemoryHintSetting"));
+        }
+    }
+
+    [TestCase("NETHERMIND_SYNCCONFIG_USEGETHLIMITSINFASTBLOCKS", "Sync.UseGethLimitsInFastBlocks is deprecated: Has no effect. Request sizes are set per peer.")]
+    [TestCase("NETHERMIND_FLASHBOTSCONFIG_ENABLEPREWARMER", "Flashbots.EnablePreWarmer is deprecated: Has no effect.")]
+    public void Settings_that_have_no_effect_are_accepted_and_reported_as_deprecated(string variable, string warning)
+    {
+        IEnvironment environment = Substitute.For<IEnvironment>();
+        environment.GetEnvironmentVariables().Returns(new Dictionary<string, string> { { variable, "false" } });
+        environment.GetEnvironmentVariable(Arg.Any<string>()).Returns(static c => null);
+        environment.GetEnvironmentVariable(variable).Returns("false");
+
+        ConfigProvider configProvider = new();
+        configProvider.AddSource(new EnvConfigSource(environment));
+        configProvider.Initialize();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(configProvider.FindIncorrectSettings().Errors, Is.Empty);
+            Assert.That(configProvider.GetObsoleteSettingWarnings(), Is.EquivalentTo(new[] { warning }));
         }
     }
 

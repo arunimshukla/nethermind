@@ -9,9 +9,6 @@
   "TxPool": {
     "BlobsSupport": "Disabled"
   },
-  "Sync": {
-    "UseGethLimitsInFastBlocks": false
-  },
   "EthStats": {
     "Enabled": false,
     "Server": "ws://localhost:3000/api",

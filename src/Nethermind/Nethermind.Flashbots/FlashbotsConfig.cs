@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2024 Demerzel Solutions Limited
 // SPDX-License-Identifier: LGPL-3.0-only
 
+using System;
+
 namespace Nethermind.Flashbots;
 
 public class FlashbotsConfig : IFlashbotsConfig
@@ -10,6 +12,7 @@ public class FlashbotsConfig : IFlashbotsConfig
 
     public bool ExcludeWithdrawals { get; set; } = false;
 
+    [Obsolete]
     public bool EnablePreWarmer { get; set; } = true;
     public bool EnableValidation { get; set; } = true;
 

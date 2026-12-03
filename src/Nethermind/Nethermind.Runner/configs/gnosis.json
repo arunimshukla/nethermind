@@ -16,7 +16,6 @@
     "PivotNumber": 49510000,
     "PivotHash": "0x6361eec239d343cd65cceb96d4ee329a7a4caa506557674b69fa773a8640cac8",
     "PivotTotalDifficulty": "8626000110427538733349499292577475819600160930",
-    "UseGethLimitsInFastBlocks": false,
     "AncientReceiptsBarrier": 25349537,
     "AncientBodiesBarrier": 25349537
   },
